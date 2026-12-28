@@ -15,6 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import { signOut, useSession } from "@/lib/auth-client";
 import { buttonVariants } from "@/components/ui/button";
+import { getRole, UserRole } from "@/lib/auth-utils";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -23,25 +24,17 @@ const NAV_LINKS = [
   { label: "Chat with FarmerVai", href: "/dashboard/chat" },
 ] as const;
 
-type Role = "user" | "operator" | "admin";
-
-const ROLE_LABEL: Record<Role, string> = {
+const ROLE_LABEL: Record<UserRole, string> = {
   user: "User",
   operator: "Operator",
   admin: "Admin",
 };
 
-const DASHBOARD_HREF: Record<Role, string> = {
+const DASHBOARD_HREF: Record<UserRole, string> = {
   user: "/dashboard/user",
   operator: "/dashboard/operator",
   admin: "/dashboard/admin",
 };
-
-function getRole(user: unknown): Role {
-  if (!user || typeof user !== "object") return "user";
-  const role = (user as { role?: unknown }).role;
-  return role === "operator" || role === "admin" ? role : "user";
-}
 
 function getInitials(name?: string | null, email?: string | null): string {
   const source = (name?.trim() || email?.trim() || "?").split("@")[0];
