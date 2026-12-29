@@ -66,3 +66,14 @@ export const BANGLADESH_DISTRICTS = [
 ] as const;
 
 export type BangladeshDistrict = (typeof BANGLADESH_DISTRICTS)[number];
+
+export const CROP_CATEGORIES = [
+  "Fruit",
+  "Vegetable",
+  "Rice & Grain",
+  "Fish",
+  "Honey & Dairy",
+  "Spice",
+] as const;
+
+export type CropCategory = (typeof CROP_CATEGORIES)[number];
