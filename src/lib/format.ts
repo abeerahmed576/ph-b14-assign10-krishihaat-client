@@ -28,6 +28,11 @@ export function formatDateTime(value: string | Date): string {
   });
 }
 
+export function isPastDate(value: string | Date): boolean {
+  const date = toDate(value);
+  return date ? date.getTime() < Date.now() : false;
+}
+
 /** e.g. BDT 120 */
 export function formatBDT(amount: number): string {
   return `BDT ${amount.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;

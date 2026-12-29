@@ -13,10 +13,11 @@ import {
   Truck,
   UserRound,
 } from "lucide-react";
+import PreOrderPanel from "@/components/batches/PreOrderPanel";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { getBatchById, type Batch } from "@/lib/api";
-import { formatBDT, formatDate } from "@/lib/format";
+import { formatBDT, formatDate, isPastDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type PageProps = {
@@ -37,10 +38,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   } catch {
     return { title: "Harvest Batch | KrishiHaat" };
   }
-}
-
-function isDateInPast(date: Date): boolean {
-  return date.getTime() < Date.now();
 }
 
 function LoadError({ id }: { id: string }) {
@@ -104,8 +101,7 @@ export default async function BatchDetailsPage({ params }: PageProps) {
     batch.totalKg > 0
       ? Math.max(0, Math.min(100, Math.round((batch.availableKg / batch.totalKg) * 100)))
       : 0;
-  const harvestDate = new Date(batch.harvestDate);
-  const harvestPassed = !Number.isNaN(harvestDate.getTime()) && isDateInPast(harvestDate);
+  const harvestPassed = isPastDate(batch.harvestDate);
   const isOpen = batch.status === "open";
 
   return (
@@ -259,12 +255,7 @@ export default async function BatchDetailsPage({ params }: PageProps) {
               </DetailRow>
             </dl>
 
-            {!isOpen && !isSoldOut ? (
-              <p className="mt-5 rounded-lg bg-(--status-neutral-bg) p-3 text-sm text-(--status-neutral-fg)">
-                This batch is currently <strong>{batch.status}</strong>, so it can&apos;t be
-                ordered right now.
-              </p>
-            ) : null}
+            <PreOrderPanel batch={batch} />
           </div>
         </div>
       </div>

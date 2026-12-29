@@ -84,3 +84,90 @@ export async function getBatchById(id: string): Promise<Batch | null> {
   }
   return (await response.json()) as Batch;
 }
+
+export type Order = {
+  _id: string;
+  batchId: string;
+  batchTitle: string;
+  cropName: string;
+  image?: string;
+  harvestDate: string;
+  operatorEmail?: string;
+  farmName?: string;
+  buyerName: string;
+  buyerEmail: string;
+  buyerPhone?: string;
+  deliveryAddress?: string;
+  deliveryDistrict?: string;
+  quantityKg: number;
+  pricePerKg: number;
+  deliveryCharge: number;
+  totalAmount: number;
+  status: string;
+  paymentStatus: string;
+  tranId: string;
+  createdAt?: string;
+};
+
+export type PreorderPayload = {
+  batchId: string;
+  quantityKg: number;
+  buyerPhone: string;
+  deliveryDistrict: string;
+  deliveryAddress: string;
+};
+
+export type PreorderResponse = {
+  url: string;
+  orderId: string;
+};
+
+async function getAccessToken(): Promise<string> {
+  const response = await fetch(`${API_BASE_URL}/api/auth/token`, {
+    headers: { Accept: "application/json" },
+    credentials: "include",
+  });
+  if (!response.ok) {
+    throw new Error("Your session has expired. Please log in again.");
+  }
+  const data = (await response.json()) as { token?: unknown };
+  if (typeof data.token !== "string" || !data.token) {
+    throw new Error("Your session has expired. Please log in again.");
+  }
+  return data.token;
+}
+
+async function authorizedFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const accessToken = await getAccessToken();
+  return fetch(`${API_BASE_URL}${path}`, {
+    ...init,
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      ...(init.headers ?? {}),
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+}
+
+export async function createPreorder(payload: PreorderPayload): Promise<PreorderResponse> {
+  const response = await authorizedFetch("/api/payment/init", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  return (await response.json()) as PreorderResponse;
+}
+
+/** Returns null when the order does not exist or is not owned by the buyer. */
+export async function getOrderById(id: string): Promise<Order | null> {
+  const response = await authorizedFetch(`/api/orders/${encodeURIComponent(id)}`);
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  return (await response.json()) as Order;
+}
