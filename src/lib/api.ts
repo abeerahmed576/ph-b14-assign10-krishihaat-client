@@ -70,3 +70,17 @@ export async function getBatches(
   }
   return (await response.json()) as BatchesResponse;
 }
+
+/** Returns null when the batch does not exist (404); throws on other failures. */
+export async function getBatchById(id: string): Promise<Batch | null> {
+  const response = await fetch(`${API_BASE_URL}/api/batches/${encodeURIComponent(id)}`, {
+    headers: { Accept: "application/json" },
+    cache: "no-store",
+  });
+
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  return (await response.json()) as Batch;
+}
