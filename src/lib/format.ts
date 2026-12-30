@@ -33,6 +33,12 @@ export function isPastDate(value: string | Date): boolean {
   return date ? date.getTime() < Date.now() : false;
 }
 
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 /** e.g. BDT 120 */
 export function formatBDT(amount: number): string {
   return `BDT ${amount.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;

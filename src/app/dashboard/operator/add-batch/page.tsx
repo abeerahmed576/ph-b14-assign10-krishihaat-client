@@ -11,47 +11,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { fieldErrorProps, FormField } from "@/components/auth/auth-ui";
 import { useSession } from "@/lib/auth-client";
-import { createBatch, getActiveCrops, type Crop } from "@/lib/api";
+import { createBatch } from "@/lib/api";
+import {
+  getTodayInputValue,
+  MAX_IMAGE_SIZE_BYTES,
+  validateBatchForm,
+  type BatchFormErrors,
+} from "@/lib/batch-form";
 import { BANGLADESH_DISTRICTS } from "@/lib/constants";
+import { formatFileSize } from "@/lib/format";
+import { useActiveCrops } from "@/lib/use-active-crops";
 import { cn } from "@/lib/utils";
-
-type BatchFormErrors = {
-  cropId?: string;
-  title?: string;
-  description?: string;
-  image?: string;
-  district?: string;
-  harvestDate?: string;
-  totalKg?: string;
-  pricePerKg?: string;
-  minOrderKg?: string;
-  deliveryCharge?: string;
-};
-
-function getTodayInputValue(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = `${now.getMonth() + 1}`.padStart(2, "0");
-  const day = `${now.getDate()}`.padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-function isFutureDateInput(value: string): boolean {
-  if (!value) return false;
-  const selected = new Date(`${value}T00:00:00`);
-  if (Number.isNaN(selected.getTime())) return false;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return selected.getTime() > today.getTime();
-}
-
-const MAX_IMAGE_SIZE_BYTES = 32 * 1024 * 1024;
-
-function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 export default function AddBatchPage() {
   const router = useRouter();
@@ -59,9 +29,7 @@ export default function AddBatchPage() {
   const user = session?.user;
   const isVerified = user?.isVerified === true;
 
-  const [crops, setCrops] = useState<Crop[] | null>(null);
-  const [cropsError, setCropsError] = useState<string | null>(null);
-  const [cropsRetryCount, setCropsRetryCount] = useState(0);
+  const { crops, error: cropsError, retry: retryCrops } = useActiveCrops();
 
   const [cropId, setCropId] = useState("");
   const [title, setTitle] = useState("");
@@ -79,24 +47,6 @@ export default function AddBatchPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    const controller = new AbortController();
-    getActiveCrops(controller.signal)
-      .then((fetched) => {
-        setCrops(fetched);
-        setCropsError(null);
-      })
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-        setCropsError(
-          error instanceof Error
-            ? error.message
-            : "Could not load crops. Please try again.",
-        );
-      });
-    return () => controller.abort();
-  }, [cropsRetryCount]);
-
-  useEffect(() => {
     return () => {
       if (imagePreview) URL.revokeObjectURL(imagePreview);
     };
@@ -109,63 +59,19 @@ export default function AddBatchPage() {
   }
 
   function validate(): BatchFormErrors {
-    const nextErrors: BatchFormErrors = {};
-
-    if (!cropId) nextErrors.cropId = "Please select a crop.";
-    if (!title.trim()) nextErrors.title = "Title is required.";
-    if (!description.trim())
-      nextErrors.description = "Description is required.";
-    if (!imageFile) {
-      nextErrors.image = "Please upload a harvest image.";
-    } else if (!imageFile.type.startsWith("image/")) {
-      nextErrors.image = "Please upload an image file.";
-    } else if (imageFile.size > MAX_IMAGE_SIZE_BYTES) {
-      nextErrors.image = "Image is too large. Maximum size is 5 MB.";
-    }
-    if (!district) nextErrors.district = "Please select a district.";
-
-    if (!harvestDate) {
-      nextErrors.harvestDate = "Harvest date is required.";
-    } else if (!isFutureDateInput(harvestDate)) {
-      nextErrors.harvestDate = "Harvest date must be in the future.";
-    }
-
-    const totalKgValue = Number(totalKg);
-    if (
-      !totalKg.trim() ||
-      !Number.isInteger(totalKgValue) ||
-      totalKgValue <= 0
-    ) {
-      nextErrors.totalKg = "Enter total kg as a whole number greater than 0.";
-    }
-
-    const priceValue = Number(pricePerKg);
-    if (!pricePerKg.trim() || !Number.isFinite(priceValue) || priceValue <= 0) {
-      nextErrors.pricePerKg = "Enter a price per kg greater than 0.";
-    }
-
-    const minOrderValue = Number(minOrderKg);
-    if (
-      !minOrderKg.trim() ||
-      !Number.isInteger(minOrderValue) ||
-      minOrderValue <= 0
-    ) {
-      nextErrors.minOrderKg =
-        "Enter minimum order as a whole number greater than 0.";
-    } else if (Number.isInteger(totalKgValue) && minOrderValue > totalKgValue) {
-      nextErrors.minOrderKg = "Minimum order cannot be more than total kg.";
-    }
-
-    const deliveryValue = Number(deliveryCharge);
-    if (
-      !deliveryCharge.trim() ||
-      !Number.isFinite(deliveryValue) ||
-      deliveryValue <= 0
-    ) {
-      nextErrors.deliveryCharge = "Enter a delivery charge greater than 0.";
-    }
-
-    return nextErrors;
+    return validateBatchForm({
+      cropId,
+      title,
+      description,
+      district,
+      harvestDate,
+      totalKg,
+      pricePerKg,
+      minOrderKg,
+      deliveryCharge,
+      imageFile,
+      imageRequired: true,
+    });
   }
 
   function resetImageInput() {
@@ -347,7 +253,7 @@ export default function AddBatchPage() {
             {cropsError ? (
               <button
                 type="button"
-                onClick={() => setCropsRetryCount((count) => count + 1)}
+                onClick={retryCrops}
                 className="text-sm font-medium text-primary underline-offset-4 hover:underline"
               >
                 Retry loading crops

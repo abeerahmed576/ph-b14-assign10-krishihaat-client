@@ -17,6 +17,7 @@ export type Batch = {
   deliveryCharge?: number;
   status: string;
   operatorName?: string;
+  operatorEmail?: string;
   farmName?: string;
   createdAt?: string;
 };
@@ -221,6 +222,66 @@ export async function createBatch(
     throw new Error(await parseErrorMessage(response));
   }
   return (await response.json()) as Batch;
+}
+
+export async function getMyBatches(signal?: AbortSignal): Promise<Batch[]> {
+  const response = await authorizedFetch("/api/batches/mine", { signal });
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  const data = (await response.json()) as { batches?: Batch[] };
+  return data.batches ?? [];
+}
+
+export async function updateBatch(
+  id: string,
+  payload: CreateBatchPayload,
+  image?: File | null,
+): Promise<Batch> {
+  const formData = new FormData();
+  formData.append("cropId", payload.cropId);
+  formData.append("title", payload.title);
+  formData.append("description", payload.description);
+  formData.append("district", payload.district);
+  formData.append("harvestDate", payload.harvestDate);
+  formData.append("totalKg", String(payload.totalKg));
+  formData.append("pricePerKg", String(payload.pricePerKg));
+  formData.append("minOrderKg", String(payload.minOrderKg));
+  formData.append("deliveryCharge", String(payload.deliveryCharge));
+  if (image) formData.append("image", image);
+
+  const response = await authorizedFetch(`/api/batches/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: formData,
+  });
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  return (await response.json()) as Batch;
+}
+
+export async function updateBatchStatus(
+  id: string,
+  status: "dispatched" | "delivered" | "cancelled",
+): Promise<Batch> {
+  const response = await authorizedFetch(`/api/batches/${encodeURIComponent(id)}/status`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status }),
+  });
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  return (await response.json()) as Batch;
+}
+
+export async function deleteBatch(id: string): Promise<void> {
+  const response = await authorizedFetch(`/api/batches/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
 }
 
 /** Returns null when the order does not exist or is not owned by the buyer. */
