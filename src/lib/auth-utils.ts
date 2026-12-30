@@ -16,6 +16,15 @@ export function getDashboardHrefForUser(user: unknown): string {
   return DASHBOARD_HREF[getRole(user)];
 }
 
+export function getInitials(name?: string | null, email?: string | null): string {
+  const source = (name?.trim() || email?.trim() || "?").split("@")[0] ?? "?";
+  const parts = source.split(/[\s._-]+/).filter(Boolean);
+  return parts
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
 export function isValidEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
