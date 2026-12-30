@@ -372,6 +372,38 @@ export async function setUserVerified(
   return (await response.json()) as AdminUser;
 }
 
+export type ProfileUpdatePayload = {
+  name: string;
+  phone: string;
+  district: string;
+  address: string;
+  farmName?: string;
+};
+
+export type ProfileUser = AdminUser;
+
+export async function updateUserProfile(
+  payload: ProfileUpdatePayload,
+  image?: File | null,
+): Promise<ProfileUser> {
+  const formData = new FormData();
+  formData.append("name", payload.name);
+  formData.append("phone", payload.phone);
+  formData.append("district", payload.district);
+  formData.append("address", payload.address);
+  if (payload.farmName !== undefined) formData.append("farmName", payload.farmName);
+  if (image) formData.append("image", image);
+
+  const response = await authorizedFetch("/api/user/me", {
+    method: "PATCH",
+    body: formData,
+  });
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  return (await response.json()) as ProfileUser;
+}
+
 export type CreateBatchPayload = {
   cropId: string;
   title: string;
