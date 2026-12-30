@@ -34,6 +34,14 @@ const STATUS_STYLES: Record<string, { label: string; className: string }> = {
     className: "bg-(--status-pending-bg) text-(--status-pending-fg)",
   },
   unpaid: { label: "Unpaid", className: "bg-(--status-neutral-bg) text-(--status-neutral-fg)" },
+  verified: {
+    label: "Verified",
+    className: "bg-(--status-delivered-bg) text-(--status-delivered-fg)",
+  },
+  unverified: {
+    label: "Unverified",
+    className: "bg-(--status-pending-bg) text-(--status-pending-fg)",
+  },
   active: { label: "Active", className: "bg-(--status-open-bg) text-(--status-open-fg)" },
   inactive: {
     label: "Inactive",

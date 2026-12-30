@@ -264,6 +264,114 @@ export async function deleteCrop(id: string): Promise<void> {
   }
 }
 
+export async function getAdminBatches(
+  status?: string,
+  signal?: AbortSignal,
+): Promise<Batch[]> {
+  const query = new URLSearchParams();
+  if (status) query.set("status", status);
+  const queryString = query.toString();
+  const response = await authorizedFetch(
+    `/api/admin/batches${queryString ? `?${queryString}` : ""}`,
+    { signal },
+  );
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  const data = (await response.json()) as { batches?: Batch[] };
+  return data.batches ?? [];
+}
+
+export type Transaction = {
+  _id: string;
+  orderId: string;
+  batchId: string;
+  tranId: string;
+  amount: number;
+  currency: string;
+  status: string;
+  cardType: string;
+  buyerEmail: string;
+  operatorEmail: string;
+  cropName: string;
+  createdAt?: string;
+};
+
+export type AdminTransactionsResponse = {
+  transactions: Transaction[];
+  totalRevenue: number;
+};
+
+export async function getAdminTransactions(
+  status?: string,
+  signal?: AbortSignal,
+): Promise<AdminTransactionsResponse> {
+  const query = new URLSearchParams();
+  if (status) query.set("status", status);
+  const queryString = query.toString();
+  const response = await authorizedFetch(
+    `/api/admin/transactions${queryString ? `?${queryString}` : ""}`,
+    { signal },
+  );
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  return (await response.json()) as AdminTransactionsResponse;
+}
+
+export type AdminUser = {
+  _id: string;
+  id?: string;
+  name: string;
+  email: string;
+  image?: string | null;
+  role: string;
+  phone?: string;
+  district?: string;
+  address?: string;
+  farmName?: string;
+  isVerified?: boolean;
+  emailVerified?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export async function getAdminUsers(
+  role?: string,
+  signal?: AbortSignal,
+): Promise<AdminUser[]> {
+  const query = new URLSearchParams();
+  if (role) query.set("role", role);
+  const queryString = query.toString();
+  const response = await authorizedFetch(
+    `/api/admin/users${queryString ? `?${queryString}` : ""}`,
+    { signal },
+  );
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  const data = (await response.json()) as { users?: AdminUser[] };
+  return data.users ?? [];
+}
+
+export async function setUserVerified(
+  id: string,
+  isVerified: boolean,
+): Promise<AdminUser> {
+  const response = await authorizedFetch(
+    `/api/admin/users/${encodeURIComponent(id)}/verify`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isVerified }),
+    },
+  );
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  return (await response.json()) as AdminUser;
+}
+
 export type CreateBatchPayload = {
   cropId: string;
   title: string;
