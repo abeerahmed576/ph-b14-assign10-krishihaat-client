@@ -186,6 +186,84 @@ export async function getActiveCrops(signal?: AbortSignal): Promise<Crop[]> {
   return data.crops ?? [];
 }
 
+export type CropPayload = {
+  name: string;
+  category: string;
+  season: string;
+  description: string;
+  isActive: boolean;
+};
+
+function cropFormData(payload: CropPayload, image?: File | null): FormData {
+  const formData = new FormData();
+  formData.append("name", payload.name);
+  formData.append("category", payload.category);
+  formData.append("season", payload.season);
+  formData.append("description", payload.description);
+  formData.append("isActive", String(payload.isActive));
+  if (image) formData.append("image", image);
+  return formData;
+}
+
+export async function getAdminCrops(signal?: AbortSignal): Promise<Crop[]> {
+  const response = await authorizedFetch("/api/admin/crops", { signal });
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  const data = (await response.json()) as { crops?: Crop[] };
+  return data.crops ?? [];
+}
+
+export async function createCrop(payload: CropPayload, image: File): Promise<Crop> {
+  const response = await authorizedFetch("/api/admin/crops", {
+    method: "POST",
+    body: cropFormData(payload, image),
+  });
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  return (await response.json()) as Crop;
+}
+
+export async function updateCrop(
+  id: string,
+  payload: CropPayload,
+  image?: File | null,
+): Promise<Crop> {
+  const response = await authorizedFetch(`/api/admin/crops/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: cropFormData(payload, image),
+  });
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  return (await response.json()) as Crop;
+}
+
+export async function setCropActive(id: string, isActive: boolean): Promise<Crop> {
+  const response = await authorizedFetch(
+    `/api/admin/crops/${encodeURIComponent(id)}/status`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isActive }),
+    },
+  );
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  return (await response.json()) as Crop;
+}
+
+export async function deleteCrop(id: string): Promise<void> {
+  const response = await authorizedFetch(`/api/admin/crops/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+}
+
 export type CreateBatchPayload = {
   cropId: string;
   title: string;
