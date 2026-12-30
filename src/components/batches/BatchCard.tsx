@@ -41,7 +41,7 @@ export default function BatchCard({ batch }: { batch: Batch }) {
 
         <div
           aria-hidden
-          className="absolute inset-x-0 bottom-0 translate-y-full border-t border-border bg-card/95 p-3 transition-transform duration-300 group-hover:translate-y-0 group-focus-within:translate-y-0"
+          className="absolute inset-x-0 bottom-0 translate-y-full border-t border-border bg-card/95 p-3 transition-transform duration-300 group-focus-within:translate-y-0 group-hover:translate-y-0"
         >
           {batch.description ? (
             <p className="line-clamp-2 text-xs text-muted-foreground">

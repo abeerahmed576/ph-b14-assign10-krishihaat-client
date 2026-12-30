@@ -37,6 +37,8 @@ export type BatchQueryParams = {
   sort?: string;
   page?: number;
   limit?: number;
+  /** Only batches with availableKg > 0 (home page Open Harvest Batches). */
+  availableOnly?: boolean;
 };
 
 async function parseErrorMessage(response: Response): Promise<string> {
@@ -60,6 +62,7 @@ export async function getBatches(
   if (params.sort) query.set("sort", params.sort);
   if (params.page) query.set("page", String(params.page));
   if (params.limit) query.set("limit", String(params.limit));
+  if (params.availableOnly) query.set("available", "true");
 
   const response = await fetch(`${API_BASE_URL}/api/batches?${query.toString()}`, {
     headers: { Accept: "application/json" },
