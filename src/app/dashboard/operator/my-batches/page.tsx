@@ -339,7 +339,7 @@ export default function MyBatchesPage() {
                   >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="relative aspect-[16/10] w-24 shrink-0 overflow-hidden rounded-lg bg-muted">
+                        <div className="relative aspect-16/10 w-24 shrink-0 overflow-hidden rounded-lg bg-muted">
                           {batch.image ? (
                             <Image
                               src={batch.image}
@@ -397,7 +397,7 @@ export default function MyBatchesPage() {
                 className="rounded-lg border border-border bg-card p-4 shadow-sm"
               >
                 <div className="flex items-start gap-3">
-                  <div className="relative aspect-[16/10] w-24 shrink-0 overflow-hidden rounded-lg bg-muted">
+                  <div className="relative aspect-16/10 w-24 shrink-0 overflow-hidden rounded-lg bg-muted">
                     {batch.image ? (
                       <Image
                         src={batch.image}

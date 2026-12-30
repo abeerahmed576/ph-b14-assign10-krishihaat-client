@@ -284,6 +284,33 @@ export async function deleteBatch(id: string): Promise<void> {
   }
 }
 
+export type BatchOrdersSummary = {
+  totalOrders: number;
+  totalKgSold: number;
+  kgLeft: number;
+  revenue: number;
+};
+
+export type BatchOrdersResponse = {
+  batch: Batch;
+  orders: Order[];
+  summary: BatchOrdersSummary;
+};
+
+export async function getBatchOrders(
+  batchId: string,
+  signal?: AbortSignal,
+): Promise<BatchOrdersResponse> {
+  const response = await authorizedFetch(
+    `/api/batches/${encodeURIComponent(batchId)}/orders`,
+    { signal },
+  );
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  return (await response.json()) as BatchOrdersResponse;
+}
+
 /** Returns null when the order does not exist or is not owned by the buyer. */
 export async function getOrderById(id: string): Promise<Order | null> {
   const response = await authorizedFetch(`/api/orders/${encodeURIComponent(id)}`);
