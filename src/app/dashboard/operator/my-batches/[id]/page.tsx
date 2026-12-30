@@ -14,35 +14,13 @@ import {
   Sprout,
   Wallet,
 } from "lucide-react";
+import StatCard from "@/components/dashboard/StatCard";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getBatchOrders, type BatchOrdersResponse, type Order } from "@/lib/api";
 import { formatBDT, formatDate, formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
-
-function SummaryCard({
-  icon,
-  label,
-  value,
-  subLabel,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-  subLabel?: string;
-}) {
-  return (
-    <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
-      <p className="flex items-center gap-2 text-sm text-muted-foreground">
-        {icon}
-        {label}
-      </p>
-      <p className="mt-2 text-2xl font-bold text-foreground">{value}</p>
-      {subLabel ? <p className="mt-0.5 text-xs text-muted-foreground">{subLabel}</p> : null}
-    </div>
-  );
-}
 
 function BuyerInfo({ order }: { order: Order }) {
   return (
@@ -177,24 +155,24 @@ export default function BatchOrdersPage() {
           </section>
 
           <section aria-label="Batch summary" className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <SummaryCard
+            <StatCard
               icon={<ClipboardList className="size-4" aria-hidden />}
               label="Total Orders"
               value={String(data.summary.totalOrders)}
             />
-            <SummaryCard
+            <StatCard
               icon={<Scale className="size-4" aria-hidden />}
               label="Total Kg Sold"
               value={`${data.summary.totalKgSold} kg`}
               subLabel={formatBDT(data.batch.pricePerKg) + " per kg"}
             />
-            <SummaryCard
+            <StatCard
               icon={<Package className="size-4" aria-hidden />}
               label="Kg Left"
               value={`${data.summary.kgLeft} kg`}
               subLabel={`of ${data.batch.totalKg} kg total`}
             />
-            <SummaryCard
+            <StatCard
               icon={<Wallet className="size-4" aria-hidden />}
               label="Revenue"
               value={formatBDT(data.summary.revenue)}

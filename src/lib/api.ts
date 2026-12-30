@@ -311,6 +311,54 @@ export async function getBatchOrders(
   return (await response.json()) as BatchOrdersResponse;
 }
 
+export type UserStats = {
+  totalOrders: number;
+  activeOrders: number;
+  totalKgPurchased: number;
+  totalSpent: number;
+};
+
+export type OperatorStats = {
+  totalBatches: number;
+  openBatches: number;
+  totalKgSold: number;
+  totalRevenue: number;
+};
+
+export type RevenueByCategory = {
+  category: string;
+  revenue: number;
+};
+
+export type AdminStats = {
+  totalUsers: number;
+  totalOperators: number;
+  pendingOperators: number;
+  totalBatches: number;
+  totalRevenue: number;
+  revenueByCategory: RevenueByCategory[];
+};
+
+async function getStats<T>(path: string): Promise<T> {
+  const response = await authorizedFetch(path);
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  return (await response.json()) as T;
+}
+
+export function getUserStats(): Promise<UserStats> {
+  return getStats<UserStats>("/api/user/stats");
+}
+
+export function getOperatorStats(): Promise<OperatorStats> {
+  return getStats<OperatorStats>("/api/operator/stats");
+}
+
+export function getAdminStats(): Promise<AdminStats> {
+  return getStats<AdminStats>("/api/admin/stats");
+}
+
 /** Returns null when the order does not exist or is not owned by the buyer. */
 export async function getOrderById(id: string): Promise<Order | null> {
   const response = await authorizedFetch(`/api/orders/${encodeURIComponent(id)}`);
