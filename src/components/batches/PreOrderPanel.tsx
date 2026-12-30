@@ -6,6 +6,7 @@ import { Loader2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import {
   fieldErrorProps,
@@ -24,9 +25,6 @@ type PreorderErrors = {
   address?: string;
   quantity?: string;
 };
-
-const textareaClassName =
-  "flex w-full min-w-0 rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20";
 
 export default function PreOrderPanel({ batch }: { batch: Batch }) {
   const { data: session, isPending } = useSession();
@@ -213,7 +211,7 @@ export default function PreOrderPanel({ batch }: { batch: Batch }) {
           </FormField>
 
           <FormField id="deliveryAddress" label="Delivery Address" error={errors.address}>
-            <textarea
+            <Textarea
               {...fieldErrorProps("deliveryAddress", errors.address)}
               name="deliveryAddress"
               rows={3}
@@ -223,7 +221,6 @@ export default function PreOrderPanel({ batch }: { batch: Batch }) {
                 setAddress(event.target.value);
                 clearError("address");
               }}
-              className={textareaClassName}
             />
           </FormField>
 

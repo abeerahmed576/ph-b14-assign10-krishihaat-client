@@ -162,6 +162,67 @@ export async function createPreorder(payload: PreorderPayload): Promise<Preorder
   return (await response.json()) as PreorderResponse;
 }
 
+export type Crop = {
+  _id: string;
+  name: string;
+  category: string;
+  image?: string;
+  season?: string;
+  description?: string;
+  isActive: boolean;
+  createdAt?: string;
+};
+
+export async function getActiveCrops(signal?: AbortSignal): Promise<Crop[]> {
+  const response = await fetch(`${API_BASE_URL}/api/crops`, {
+    headers: { Accept: "application/json" },
+    signal,
+  });
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  const data = (await response.json()) as { crops?: Crop[] };
+  return data.crops ?? [];
+}
+
+export type CreateBatchPayload = {
+  cropId: string;
+  title: string;
+  description: string;
+  district: string;
+  harvestDate: string;
+  totalKg: number;
+  pricePerKg: number;
+  minOrderKg: number;
+  deliveryCharge: number;
+};
+
+export async function createBatch(
+  payload: CreateBatchPayload,
+  image: File,
+): Promise<Batch> {
+  const formData = new FormData();
+  formData.append("cropId", payload.cropId);
+  formData.append("title", payload.title);
+  formData.append("description", payload.description);
+  formData.append("district", payload.district);
+  formData.append("harvestDate", payload.harvestDate);
+  formData.append("totalKg", String(payload.totalKg));
+  formData.append("pricePerKg", String(payload.pricePerKg));
+  formData.append("minOrderKg", String(payload.minOrderKg));
+  formData.append("deliveryCharge", String(payload.deliveryCharge));
+  formData.append("image", image);
+
+  const response = await authorizedFetch("/api/batches", {
+    method: "POST",
+    body: formData,
+  });
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  return (await response.json()) as Batch;
+}
+
 /** Returns null when the order does not exist or is not owned by the buyer. */
 export async function getOrderById(id: string): Promise<Order | null> {
   const response = await authorizedFetch(`/api/orders/${encodeURIComponent(id)}`);

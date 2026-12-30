@@ -209,8 +209,8 @@ function SidebarContent({
           ) : null}
         </Link>
         {!collapsed && (
-          <div className="ml-1 px-1.5 py-0.5 rounded-full bg-(--status-open-bg) capitalize font-semibold text-sm text-primary">
-            {role}
+          <div className="ml-1.5 px-1.5 py-0.5 rounded-full bg-(--status-open-bg) font-medium text-sm text-primary">
+            {ROLE_LABEL[role]}
           </div>
         )}
       </div>
@@ -281,10 +281,6 @@ function SidebarContent({
               <p className="truncate text-xs text-muted-foreground">
                 {user.email}
               </p>
-              {/* <p className="text-xs text-muted-foreground"> */}
-              {/* <p className="inline-flex px-2 py-0.5 font-medium rounded-full bg-(--status-open-bg) text-xs text-(--status-open-fg)">
-                {ROLE_LABEL[role]}
-              </p> */}
             </div>
           ) : null}
           <button
