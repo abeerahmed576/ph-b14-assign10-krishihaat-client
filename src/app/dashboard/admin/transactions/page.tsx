@@ -6,7 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { getAdminTransactions, type AdminTransactionsResponse } from "@/lib/api";
+import {
+  getAdminTransactions,
+  type AdminTransactionsResponse,
+} from "@/lib/api";
 import { formatBDT, formatDateTime } from "@/lib/format";
 
 const STATUS_OPTIONS = [
@@ -44,7 +47,9 @@ export default function AdminTransactionsPage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">Transactions</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">
+            Transactions
+          </h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Every payment record across the platform.
           </p>
@@ -70,8 +75,12 @@ export default function AdminTransactionsPage() {
             <Wallet className="size-5" aria-hidden />
           </span>
           <div>
-            <p className="text-sm text-muted-foreground">Total Revenue (completed payments)</p>
-            <p className="text-2xl font-bold text-foreground">{formatBDT(data.totalRevenue)}</p>
+            <p className="text-sm text-muted-foreground">
+              Total Revenue (completed payments)
+            </p>
+            <p className="text-2xl font-bold text-foreground">
+              {formatBDT(data.totalRevenue)}
+            </p>
           </div>
         </div>
       ) : null}
@@ -84,8 +93,12 @@ export default function AdminTransactionsPage() {
         </div>
       ) : errorMessage ? (
         <div className="mt-6 flex flex-col items-center rounded-lg border border-border bg-card px-6 py-14 text-center">
-          <h3 className="text-lg font-semibold text-foreground">Couldn&apos;t load transactions</h3>
-          <p className="mt-1 max-w-sm text-sm text-muted-foreground">{errorMessage}</p>
+          <h3 className="text-lg font-semibold text-foreground">
+            Couldn&apos;t load transactions
+          </h3>
+          <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+            {errorMessage}
+          </p>
           <Button
             type="button"
             variant="outline"
@@ -101,7 +114,9 @@ export default function AdminTransactionsPage() {
             <ReceiptText className="size-7" aria-hidden />
           </span>
           <h3 className="mt-4 text-lg font-semibold text-foreground">
-            {statusFilter ? "No transactions with this status" : "No transactions yet"}
+            {statusFilter
+              ? "No transactions with this status"
+              : "No transactions yet"}
           </h3>
           <p className="mt-1 max-w-sm text-sm text-muted-foreground">
             {statusFilter
@@ -131,19 +146,38 @@ export default function AdminTransactionsPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/50 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                  <th scope="col" className="px-4 py-3">Transaction ID</th>
-                  <th scope="col" className="px-4 py-3">Buyer</th>
-                  <th scope="col" className="px-4 py-3">Operator</th>
-                  <th scope="col" className="px-4 py-3">Crop</th>
-                  <th scope="col" className="px-4 py-3">Amount</th>
-                  <th scope="col" className="px-4 py-3">Method</th>
-                  <th scope="col" className="px-4 py-3">Status</th>
-                  <th scope="col" className="px-4 py-3">Date</th>
+                  <th scope="col" className="px-4 py-3">
+                    Transaction ID
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Buyer
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Operator
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Crop
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Amount
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Method
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Status
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Date
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {data.transactions.map((transaction) => (
-                  <tr key={transaction._id} className="align-top transition-colors hover:bg-muted/40">
+                  <tr
+                    key={transaction._id}
+                    className="align-middle transition-colors hover:bg-muted/40"
+                  >
                     <td className="max-w-44 px-4 py-3 text-xs break-all text-muted-foreground">
                       {transaction.tranId}
                     </td>
@@ -166,7 +200,9 @@ export default function AdminTransactionsPage() {
                       <StatusBadge status={transaction.status} />
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
-                      {transaction.createdAt ? formatDateTime(transaction.createdAt) : "—"}
+                      {transaction.createdAt
+                        ? formatDateTime(transaction.createdAt)
+                        : "—"}
                     </td>
                   </tr>
                 ))}
@@ -182,7 +218,9 @@ export default function AdminTransactionsPage() {
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h3 className="font-semibold text-foreground">{transaction.cropName}</h3>
+                    <h3 className="font-semibold text-foreground">
+                      {transaction.cropName}
+                    </h3>
                     <p className="mt-0.5 text-xs break-all text-muted-foreground">
                       {transaction.tranId}
                     </p>
@@ -198,7 +236,9 @@ export default function AdminTransactionsPage() {
                   </div>
                   <div className="flex justify-between gap-4">
                     <dt className="text-muted-foreground">Method</dt>
-                    <dd className="font-medium text-foreground uppercase">{transaction.cardType}</dd>
+                    <dd className="font-medium text-foreground uppercase">
+                      {transaction.cardType}
+                    </dd>
                   </div>
                   <div className="flex justify-between gap-4">
                     <dt className="shrink-0 text-muted-foreground">Buyer</dt>
@@ -215,7 +255,9 @@ export default function AdminTransactionsPage() {
                   <div className="flex justify-between gap-4">
                     <dt className="text-muted-foreground">Date</dt>
                     <dd className="font-medium text-foreground">
-                      {transaction.createdAt ? formatDateTime(transaction.createdAt) : "—"}
+                      {transaction.createdAt
+                        ? formatDateTime(transaction.createdAt)
+                        : "—"}
                     </dd>
                   </div>
                 </dl>

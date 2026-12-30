@@ -38,7 +38,9 @@ export default function AdminBatchesPage() {
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         setErrorMessage(
-          error instanceof Error ? error.message : "Could not load batches. Please try again.",
+          error instanceof Error
+            ? error.message
+            : "Could not load batches. Please try again.",
         );
       });
     return () => controller.abort();
@@ -48,7 +50,9 @@ export default function AdminBatchesPage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">All Batches</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">
+            All Batches
+          </h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Every harvest batch on KrishiHaat, across all operators.
           </p>
@@ -76,8 +80,12 @@ export default function AdminBatchesPage() {
         </div>
       ) : errorMessage ? (
         <div className="mt-6 flex flex-col items-center rounded-lg border border-border bg-card px-6 py-14 text-center">
-          <h3 className="text-lg font-semibold text-foreground">Couldn&apos;t load batches</h3>
-          <p className="mt-1 max-w-sm text-sm text-muted-foreground">{errorMessage}</p>
+          <h3 className="text-lg font-semibold text-foreground">
+            Couldn&apos;t load batches
+          </h3>
+          <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+            {errorMessage}
+          </p>
           <Button
             type="button"
             variant="outline"
@@ -93,7 +101,9 @@ export default function AdminBatchesPage() {
             <Sprout className="size-7" aria-hidden />
           </span>
           <h3 className="mt-4 text-lg font-semibold text-foreground">
-            {statusFilter ? "No batches with this status" : "No harvest batches yet"}
+            {statusFilter
+              ? "No batches with this status"
+              : "No harvest batches yet"}
           </h3>
           <p className="mt-1 max-w-sm text-sm text-muted-foreground">
             {statusFilter
@@ -122,20 +132,35 @@ export default function AdminBatchesPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/50 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                  <th scope="col" className="px-4 py-3">Batch</th>
-                  <th scope="col" className="px-4 py-3">Operator</th>
-                  <th scope="col" className="px-4 py-3">Crop</th>
-                  <th scope="col" className="px-4 py-3">Harvest Date</th>
-                  <th scope="col" className="px-4 py-3">Sold / Total</th>
-                  <th scope="col" className="px-4 py-3 text-right">Status</th>
+                  <th scope="col" className="px-4 py-3">
+                    Batch
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Operator
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Crop
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Harvest Date
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Sold / Total
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right">
+                    Status
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {batches.map((batch) => (
-                  <tr key={batch._id} className="align-middle transition-colors hover:bg-muted/40">
+                  <tr
+                    key={batch._id}
+                    className="align-middle transition-colors hover:bg-muted/40"
+                  >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="relative aspect-[16/10] w-24 shrink-0 overflow-hidden rounded-lg bg-muted">
+                        <div className="relative aspect-16/10 w-24 shrink-0 overflow-hidden rounded-lg bg-muted">
                           {batch.image ? (
                             <Image
                               src={batch.image}
@@ -160,13 +185,19 @@ export default function AdminBatchesPage() {
                         {batch.operatorName || "—"}
                       </span>
                       {batch.farmName ? (
-                        <span className="block text-xs text-muted-foreground">{batch.farmName}</span>
+                        <span className="block text-xs text-muted-foreground">
+                          {batch.farmName}
+                        </span>
                       ) : null}
                     </td>
                     <td className="px-4 py-3">
-                      <span className="font-medium text-foreground">{batch.cropName}</span>
+                      <span className="font-medium text-foreground">
+                        {batch.cropName}
+                      </span>
                       {batch.category ? (
-                        <span className="block text-xs text-muted-foreground">{batch.category}</span>
+                        <span className="block text-xs text-muted-foreground">
+                          {batch.category}
+                        </span>
                       ) : null}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
@@ -212,7 +243,9 @@ export default function AdminBatchesPage() {
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="line-clamp-2 font-semibold text-foreground">{batch.title}</h3>
+                    <h3 className="line-clamp-2 font-semibold text-foreground">
+                      {batch.title}
+                    </h3>
                     <p className="mt-0.5 text-sm text-muted-foreground">
                       {batch.cropName}
                       {batch.category ? ` · ${batch.category}` : ""}
@@ -239,7 +272,9 @@ export default function AdminBatchesPage() {
                     </dd>
                   </div>
                   <div className="rounded-lg bg-muted px-2 py-2">
-                    <dt className="text-xs text-muted-foreground">Sold / Total</dt>
+                    <dt className="text-xs text-muted-foreground">
+                      Sold / Total
+                    </dt>
                     <dd className="mt-0.5 font-medium text-foreground">
                       {soldKg(batch)} / {batch.totalKg} kg
                     </dd>

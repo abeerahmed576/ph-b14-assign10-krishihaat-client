@@ -3,7 +3,15 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CirclePlus, Eye, Loader2, Pencil, Sprout, Trash2 } from "lucide-react";
+import {
+  CirclePlus,
+  Ellipsis,
+  ExternalLink,
+  Loader2,
+  Pencil,
+  Sprout,
+  Trash2,
+} from "lucide-react";
 import EditBatchDialog from "@/components/batches/EditBatchDialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -14,6 +22,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { toast } from "@/components/ui/toast";
@@ -150,26 +164,16 @@ export default function MyBatchesPage() {
 
     return (
       <>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={!canEdit}
-          title={canEdit ? "Edit batch" : "Only open batches can be edited"}
-          onClick={() => setEditingBatch(batch)}
-          className="h-8 rounded-full px-3"
-        >
-          <Pencil className="size-3.5" aria-hidden /> Edit
-        </Button>
-
         <Link
           href={`/dashboard/operator/my-batches/${batch._id}`}
+          title="View Orders"
+          aria-label={`View orders for ${batch.title}`}
           className={cn(
             buttonVariants({ variant: "outline", size: "sm" }),
-            "h-8 rounded-full px-3",
+            "size-8 rounded-full p-0",
           )}
         >
-          <Eye className="size-3.5" aria-hidden /> View Orders
+          <ExternalLink className="size-4" aria-hidden />
         </Link>
 
         {batch.status === "open" ? (
@@ -210,22 +214,39 @@ export default function MyBatchesPage() {
           </Button>
         ) : null}
 
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          disabled={!canDelete}
-          title={
-            canDelete
-              ? "Delete batch"
-              : "Batches with confirmed orders can't be deleted"
-          }
-          aria-label={`Delete ${batch.title}`}
-          onClick={() => setConfirmTarget({ kind: "delete", batch })}
-          className="h-8 rounded-full px-3 text-destructive hover:text-destructive"
-        >
-          <Trash2 className="size-3.5" aria-hidden /> Delete
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            aria-label={`More actions for ${batch.title}`}
+            title="More actions"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "size-8 rounded-full p-0",
+            )}
+          >
+            <Ellipsis className="size-4" aria-hidden />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem
+              disabled={!canEdit}
+              title={canEdit ? undefined : "Only open batches can be edited"}
+              onClick={() => setEditingBatch(batch)}
+            >
+              <Pencil className="size-4" aria-hidden /> Edit
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              variant="destructive"
+              disabled={!canDelete}
+              title={
+                canDelete
+                  ? undefined
+                  : "Batches with confirmed orders can't be deleted"
+              }
+              onClick={() => setConfirmTarget({ kind: "delete", batch })}
+            >
+              <Trash2 className="size-4" aria-hidden /> Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </>
     );
   }
@@ -335,7 +356,7 @@ export default function MyBatchesPage() {
                 {batches.map((batch) => (
                   <tr
                     key={batch._id}
-                    className="align-top transition-colors hover:bg-muted/40"
+                    className="align-middle transition-colors hover:bg-muted/40"
                   >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
@@ -380,7 +401,7 @@ export default function MyBatchesPage() {
                     </td>
                     <td className="px-4 py-3">{renderStatus(batch)}</td>
                     <td className="px-4 py-3">
-                      <div className="flex max-w-64 flex-wrap justify-end gap-1.5">
+                      <div className="flex w-full flex-wrap items-center justify-end gap-1.5">
                         {renderActions(batch)}
                       </div>
                     </td>

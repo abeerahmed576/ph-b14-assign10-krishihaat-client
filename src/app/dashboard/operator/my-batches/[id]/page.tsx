@@ -18,7 +18,11 @@ import StatCard from "@/components/dashboard/StatCard";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { getBatchOrders, type BatchOrdersResponse, type Order } from "@/lib/api";
+import {
+  getBatchOrders,
+  type BatchOrdersResponse,
+  type Order,
+} from "@/lib/api";
 import { formatBDT, formatDate, formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -26,9 +30,13 @@ function BuyerInfo({ order }: { order: Order }) {
   return (
     <div className="min-w-0">
       <p className="font-medium text-foreground">{order.buyerName}</p>
-      <p className="truncate text-xs text-muted-foreground">{order.buyerEmail}</p>
+      <p className="truncate text-xs text-muted-foreground">
+        {order.buyerEmail}
+      </p>
       {order.createdAt ? (
-        <p className="text-xs text-muted-foreground">{formatDateTime(order.createdAt)}</p>
+        <p className="text-xs text-muted-foreground">
+          {formatDateTime(order.createdAt)}
+        </p>
       ) : null}
     </div>
   );
@@ -38,7 +46,9 @@ function DeliveryInfo({ order }: { order: Order }) {
   return (
     <div className="min-w-0">
       <p className="font-medium text-foreground">{order.deliveryDistrict}</p>
-      <p className="line-clamp-2 text-xs text-muted-foreground">{order.deliveryAddress}</p>
+      <p className="line-clamp-2 text-xs text-muted-foreground">
+        {order.deliveryAddress}
+      </p>
     </div>
   );
 }
@@ -46,7 +56,9 @@ function DeliveryInfo({ order }: { order: Order }) {
 export default function BatchOrdersPage() {
   const params = useParams();
   const batchIdParam = params?.id;
-  const batchId = Array.isArray(batchIdParam) ? batchIdParam[0] ?? "" : (batchIdParam ?? "");
+  const batchId = Array.isArray(batchIdParam)
+    ? (batchIdParam[0] ?? "")
+    : (batchIdParam ?? "");
 
   const [data, setData] = useState<BatchOrdersResponse | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -93,8 +105,12 @@ export default function BatchOrdersPage() {
         </div>
       ) : errorMessage ? (
         <div className="mt-6 flex flex-col items-center rounded-lg border border-border bg-card px-6 py-14 text-center">
-          <h2 className="text-lg font-semibold text-foreground">Couldn&apos;t load this batch</h2>
-          <p className="mt-1 max-w-sm text-sm text-muted-foreground">{errorMessage}</p>
+          <h2 className="text-lg font-semibold text-foreground">
+            Couldn&apos;t load this batch
+          </h2>
+          <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+            {errorMessage}
+          </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <Button
               type="button"
@@ -115,7 +131,7 @@ export default function BatchOrdersPage() {
       ) : data ? (
         <>
           <section className="mt-6 flex flex-col gap-4 rounded-lg border border-border bg-card p-5 shadow-sm sm:flex-row sm:items-center">
-            <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-lg bg-muted sm:w-44">
+            <div className="relative aspect-16/10 w-full shrink-0 overflow-hidden rounded-lg bg-muted sm:w-44">
               {data.batch.image ? (
                 <Image
                   src={data.batch.image}
@@ -135,14 +151,17 @@ export default function BatchOrdersPage() {
                 {data.batch.cropName}
                 {data.batch.category ? ` · ${data.batch.category}` : ""}
               </p>
-              <h2 className="mt-1 text-xl font-bold text-foreground">{data.batch.title}</h2>
+              <h2 className="mt-1 text-xl font-bold text-foreground">
+                {data.batch.title}
+              </h2>
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
                 <span className="flex items-center gap-1.5">
                   <CalendarDays className="size-4" aria-hidden /> Harvest:{" "}
                   {formatDate(data.batch.harvestDate)}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <MapPin className="size-4" aria-hidden /> {data.batch.district}
+                  <MapPin className="size-4" aria-hidden />{" "}
+                  {data.batch.district}
                 </span>
               </div>
             </div>
@@ -154,7 +173,10 @@ export default function BatchOrdersPage() {
             </div>
           </section>
 
-          <section aria-label="Batch summary" className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <section
+            aria-label="Batch summary"
+            className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4"
+          >
             <StatCard
               icon={<ClipboardList className="size-4" aria-hidden />}
               label="Total Orders"
@@ -185,10 +207,12 @@ export default function BatchOrdersPage() {
               <span className="grid size-14 place-items-center rounded-full bg-secondary text-primary">
                 <ClipboardList className="size-7" aria-hidden />
               </span>
-              <h3 className="mt-4 text-lg font-semibold text-foreground">No orders yet</h3>
+              <h3 className="mt-4 text-lg font-semibold text-foreground">
+                No orders yet
+              </h3>
               <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-                Buyers haven&apos;t placed any pre-orders for this batch yet. It will appear here
-                as soon as the first order comes in.
+                Buyers haven&apos;t placed any pre-orders for this batch yet. It
+                will appear here as soon as the first order comes in.
               </p>
             </div>
           ) : (
@@ -197,18 +221,35 @@ export default function BatchOrdersPage() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border bg-muted/50 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                      <th scope="col" className="px-4 py-3">Buyer</th>
-                      <th scope="col" className="px-4 py-3">Phone</th>
-                      <th scope="col" className="px-4 py-3">Delivery</th>
-                      <th scope="col" className="px-4 py-3">Quantity</th>
-                      <th scope="col" className="px-4 py-3">Amount</th>
-                      <th scope="col" className="px-4 py-3">Order Status</th>
-                      <th scope="col" className="px-4 py-3">Payment Status</th>
+                      <th scope="col" className="px-4 py-3">
+                        Buyer
+                      </th>
+                      <th scope="col" className="px-4 py-3">
+                        Phone
+                      </th>
+                      <th scope="col" className="px-4 py-3">
+                        Delivery
+                      </th>
+                      <th scope="col" className="px-4 py-3">
+                        Quantity
+                      </th>
+                      <th scope="col" className="px-4 py-3">
+                        Amount
+                      </th>
+                      <th scope="col" className="px-4 py-3">
+                        Order Status
+                      </th>
+                      <th scope="col" className="px-4 py-3">
+                        Payment Status
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
                     {data.orders.map((order) => (
-                      <tr key={order._id} className="align-top transition-colors hover:bg-muted/40">
+                      <tr
+                        key={order._id}
+                        className="align-middle transition-colors hover:bg-muted/40"
+                      >
                         <td className="px-4 py-3">
                           <BuyerInfo order={order} />
                         </td>
@@ -252,10 +293,14 @@ export default function BatchOrdersPage() {
                     <dl className="mt-3 space-y-2 text-sm">
                       <div className="flex justify-between gap-4">
                         <dt className="text-muted-foreground">Phone</dt>
-                        <dd className="font-medium text-foreground">{order.buyerPhone ?? "—"}</dd>
+                        <dd className="font-medium text-foreground">
+                          {order.buyerPhone ?? "—"}
+                        </dd>
                       </div>
                       <div className="flex justify-between gap-4">
-                        <dt className="shrink-0 text-muted-foreground">Delivery</dt>
+                        <dt className="shrink-0 text-muted-foreground">
+                          Delivery
+                        </dt>
                         <dd className="text-right font-medium text-foreground">
                           {order.deliveryDistrict}
                           <span className="block text-xs font-normal text-muted-foreground">
@@ -265,7 +310,9 @@ export default function BatchOrdersPage() {
                       </div>
                       <div className="flex justify-between gap-4">
                         <dt className="text-muted-foreground">Quantity</dt>
-                        <dd className="font-medium text-foreground">{order.quantityKg} kg</dd>
+                        <dd className="font-medium text-foreground">
+                          {order.quantityKg} kg
+                        </dd>
                       </div>
                       <div className="flex justify-between gap-4">
                         <dt className="text-muted-foreground">Amount</dt>
