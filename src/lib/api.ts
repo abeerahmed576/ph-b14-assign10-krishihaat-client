@@ -404,6 +404,33 @@ export async function updateUserProfile(
   return (await response.json()) as ProfileUser;
 }
 
+export async function getMyOrders(
+  status?: string,
+  signal?: AbortSignal,
+): Promise<Order[]> {
+  const query = new URLSearchParams();
+  if (status) query.set("status", status);
+  const queryString = query.toString();
+  const response = await authorizedFetch(
+    `/api/orders/my${queryString ? `?${queryString}` : ""}`,
+    { signal },
+  );
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  const data = (await response.json()) as { orders?: Order[] };
+  return data.orders ?? [];
+}
+
+export async function getMyPayments(signal?: AbortSignal): Promise<Transaction[]> {
+  const response = await authorizedFetch("/api/payments/my", { signal });
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  const data = (await response.json()) as { payments?: Transaction[] };
+  return data.payments ?? [];
+}
+
 export type CreateBatchPayload = {
   cropId: string;
   title: string;
