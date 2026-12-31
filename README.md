@@ -8,9 +8,9 @@
 
 > **Pre-order this season's harvest, straight from verified farmers in Bangladesh.**
 
-**Live Demo:** [https://krishihaat.vercel.app](https://krishihaat.vercel.app)  
-**Client Repository:** `[Add Client GitHub URL]`  
-**Server Repository:** `[Add Server GitHub URL]`
+**Live Demo:** https://ph-b14-assign10-krishihaat.vercel.app
+**Client Repository:** https://github.com/abeerahmed576/ph-b14-assign10-krishihaat-client
+**Server Repository:** https://github.com/abeerahmed576/ph-b14-assign10-krishihaat-server
 
 ---
 
