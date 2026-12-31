@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import NavBar from "@/components/root/RootNavBar";
+import RootNavBar from "@/components/root/RootNavBar";
+import RootFooter from "@/components/root/RootFooter";
 
 export const metadata: Metadata = {
   title: "KrishiHaat | Farm-to-Home Harvest Pre-Order Platform",
@@ -13,8 +14,9 @@ export default function MainRouteLayout({
 }) {
   return (
     <div className="flex flex-col min-h-screen">
-      <NavBar />
+      <RootNavBar />
       <main className="flex-1">{children}</main>
+      <RootFooter />
     </div>
   );
 }
