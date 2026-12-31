@@ -21,7 +21,6 @@ const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Harvest Batches", href: "/batches" },
   { label: "About", href: "/about" },
-  { label: "Chat with FarmerVai", href: "/dashboard/chat" },
 ] as const;
 
 const ROLE_LABEL: Record<UserRole, string> = {

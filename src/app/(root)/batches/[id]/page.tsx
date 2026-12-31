@@ -13,6 +13,7 @@ import {
   Truck,
   UserRound,
 } from "lucide-react";
+import AiChatSidebar from "@/components/batches/AiChatSidebar";
 import PreOrderPanel from "@/components/batches/PreOrderPanel";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -259,6 +260,8 @@ export default async function BatchDetailsPage({ params }: PageProps) {
           </div>
         </div>
       </div>
+
+      <AiChatSidebar batch={batch} />
     </div>
   );
 }

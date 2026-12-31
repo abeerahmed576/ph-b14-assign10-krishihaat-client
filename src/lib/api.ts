@@ -434,6 +434,27 @@ export async function getMyPayments(signal?: AbortSignal): Promise<Transaction[]
   return data.payments ?? [];
 }
 
+export type AiChatMessage = {
+  role: "user" | "assistant";
+  content: string;
+};
+
+export async function sendAiChat(payload: {
+  batchId: string;
+  message: string;
+  history: AiChatMessage[];
+}): Promise<{ reply: string }> {
+  const response = await authorizedFetch("/api/ai/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+  return (await response.json()) as { reply: string };
+}
+
 export type CreateBatchPayload = {
   cropId: string;
   title: string;

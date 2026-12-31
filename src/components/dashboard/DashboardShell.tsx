@@ -16,7 +16,6 @@ import {
   PanelLeft,
   ReceiptText,
   ShoppingBasket,
-  Sparkles,
   Sprout,
   UserRound,
   Users,
@@ -463,20 +462,6 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
               <span className="hidden sm:inline">Home</span>
             </Link>
 
-            {role === "user" ? (
-              <Link
-                href="/dashboard/chat"
-                aria-label="Chat with FarmerVai"
-                title="Chat with FarmerVai"
-                className={cn(
-                  buttonVariants(),
-                  "h-9 rounded-full px-3 sm:px-4",
-                )}
-              >
-                <Sparkles className="size-4" aria-hidden />
-                <span className="hidden md:inline">Chat with FarmerVai</span>
-              </Link>
-            ) : null}
           </div>
         </header>
 
